@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sin Conexión - DCU Remoto</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+
+    <style>
+        /* =========================================
+           ESTILOS ESPECÍFICOS OFFLINE
+           ========================================= */
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --accent-color: #4895ef;
+            --success-color: #4cc9f0; 
+            --danger-color: #dc3545;
+            --light-bg: #f8f9fa;
+            --dark-text: #212529;
+            --light-text: #6c757d;
+            --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            background-color: #76c4f8;
+            color: var(--dark-text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto; /* Permitir scroll si es necesario, pero controlado en el juego */
+        }
+
+        /* --- NAVBAR MODIFICADA --- */
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            padding: 1rem 0;
+            box-shadow: var(--card-shadow);
+            margin-bottom: .5rem;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* Nuevo estilo para la marca */
+        .brand-box {
+            background-color: #ffffff;
+            padding: 0.5rem 5rem;
+            border-radius: 50px; /* Bordes muy redondeados */
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            display: inline-block;
+        }
+
+        .navbar-brand {
+            color: var(--primary-color) !important; /* Color primario forzado */
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-decoration: none;
+            letter-spacing: 0.5px;
+            display: block;
+        }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
+        .main-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: .5rem .5rem;
+        }
+
+        .login-container {
+            background-color: #ffffff;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            width: 50%;
+            max-width: 600px; /* --- MÁS ANCHO --- */
+            text-align: center;
+            margin: auto;
+        }
+
+        /* --- ESTILOS DEL JUEGO --- */
+        #game-board {
+            background-color: var(--light-bg);
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            margin: 1.5rem auto;
+            display: block;
+            width: 100%;
+            max-width: 100%; /* Ocupa el ancho disponible del contenedor */
+            height: auto;
+            aspect-ratio: 1 / 1; /* Mantiene el cuadrado */
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.05);
+            touch-action: none;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            padding: 0 10px;
+        }
+
+        /* Botones */
+        .game-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.8em 1.5em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 500;
+            color: white;
+            transition: transform 0.2s, background-color 0.2s;
+            min-width: 120px;
+        }
+
+        .btn:active { transform: scale(0.98); }
+
+        .btn-primary { background-color: var(--primary-color); }
+        .btn-primary:hover { background-color: var(--secondary-color); }
+
+        .btn-secondary { background-color: #6c757d; }
+        .btn-secondary:hover { background-color: #5a6268; }
+
+        .btn-warning { background-color: #f39c12; color: white; }
+        .btn-warning:hover { background-color: #e67e22; }
+
+        .controls-hint {
+            font-size: 0.85em;
+            color: #888;
+            margin-top: 1rem;
+            background: #f8f9fa;
+            padding: 8px;
+            border-radius: 6px;
+        }
+
+        /* Footer */
+        .footer {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1.5rem 0;
+            margin-top: auto;
+            text-align: center;
+        }
+        
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="brand-box">
+                <a href="/" class="navbar-brand">DCU Remoto</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="login-container">
+            <div class="offline-header">
+                <i class="fas fa-wifi" style="font-size: 1.5rem; color: #dc3545; margin-bottom: .2rem;"></i>
+                <h1 style="color: var(--dark-text); font-size: 1rem;">Sin Conexión</h1>
+                <p style="color: var(--light-text);">No hay internet en la computadora de habitaciones. <br>Verifica la conexión o disponibiliadad del internet</p>
+            </div>
+
+            <div id="game-area">
+                <div class="score-board">
+                    <span>Puntos: <span id="score">0</span></span>
+                    <span>Récord: <span id="high-score">0</span></span>
+                </div>
+
+                <canvas id="game-board" width="300" height="300"></canvas>
+                
+                <div class="game-controls">
+                    <button id="start-btn" class="btn btn-primary">Jugar</button>
+                    <button id="pause-btn" class="btn btn-warning hidden">Pausar</button>
+                    <button id="reload-btn" class="btn btn-secondary" onclick="window.location.reload()">Recargar</button>
+                </div>
+
+                <div class="controls-hint">
+                    <i class="fas fa-keyboard"></i> Usa flechas para moverte <br>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p style="margin:0; opacity: 0.9; font-size: 0.9rem;">Modo Offline &bull; DCU Remoto</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const canvas = document.getElementById('game-board');
+            const ctx = canvas.getContext('2d');
+            const scoreEl = document.getElementById('score');
+            const highScoreEl = document.getElementById('high-score');
+            const startBtn = document.getElementById('start-btn');
+            const pauseBtn = document.getElementById('pause-btn');
+
+            // Colores
+            const COLOR_SNAKE = '#4cc9f0'; 
+            const COLOR_HEAD = '#4361ee';  
+            const COLOR_FOOD = '#dc3545';  
+            const COLOR_BG = '#f8f9fa';    
+
+            // Configuración
+            const gridSize = 20; 
+            let tileCount = 20;
+            
+            // Estado del juego
+            let velocity = { x: 0, y: 0 };
+            let trail = [];
+            let tail = 1; // --- CAMBIO: Empieza con 1 punto ---
+            let playerPos = { x: 10, y: 10 };
+            let foodPos = { x: 15, y: 15 };
+            let score = 0;
+            let highScore = localStorage.getItem('dcu_snake_highscore') || 0;
+            
+            let gameInterval;
+            let isRunning = false;
+            let isPaused = false;
+
+            highScoreEl.textContent = highScore;
+
+            function resizeCanvas() {
+                tileCount = canvas.width / gridSize;
+            }
+            resizeCanvas();
+
+            // Dibujo inicial
+            drawStaticScreen("Presiona Jugar");
+
+            function gameLoop() {
+                // Actualizar posición
+                playerPos.x += velocity.x;
+                playerPos.y += velocity.y;
+
+                // Colisión con los bordes
+                if (playerPos.x < 0 || playerPos.x >= tileCount ||
+                    playerPos.y < 0 || playerPos.y >= tileCount) {
+                    gameOver();
+                    return; // Salir de la función para evitar más procesamiento
+                }
+
+                // Dibujar Fondo
+                ctx.fillStyle = COLOR_BG;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Dibujar Serpiente
+                for (let i = 0; i < trail.length; i++) {
+                    ctx.fillStyle = (i === trail.length - 1) ? COLOR_HEAD : COLOR_SNAKE;
+                    // Dibujo ligeramente más pequeño para ver segmentos
+                    ctx.fillRect(trail[i].x * gridSize + 1, trail[i].y * gridSize + 1, gridSize - 2, gridSize - 2);
+
+                    // Colisión propia
+                    if (trail[i].x === playerPos.x && trail[i].y === playerPos.y && isRunning) {
+                        // Solo choca si ya se estaba moviendo (evita choque al inicio si aparece sobre sí misma por error, aunque con tail 1 es imposible)
+                        if(trail.length > 1) gameOver(); 
+                    }
+                }
+
+                trail.push({ x: playerPos.x, y: playerPos.y });
+                while (trail.length > tail) {
+                    trail.shift();
+                }
+
+                // Dibujar Comida
+                ctx.fillStyle = COLOR_FOOD;
+                ctx.beginPath();
+                ctx.arc(
+                    foodPos.x * gridSize + gridSize/2, 
+                    foodPos.y * gridSize + gridSize/2, 
+                    gridSize/2 - 2, 0, 2 * Math.PI
+                );
+                ctx.fill();
+
+                // Comer
+                if (foodPos.x === playerPos.x && foodPos.y === playerPos.y) {
+                    tail++;
+                    score += 10;
+                    scoreEl.textContent = score;
+                    placeFood();
+                }
+            }
+
+            function placeFood() {
+                foodPos.x = Math.floor(Math.random() * tileCount);
+                foodPos.y = Math.floor(Math.random() * tileCount);
+                // Evitar que la comida aparezca sobre la serpiente
+                for (let part of trail) {
+                    if (part.x === foodPos.x && part.y === foodPos.y) {
+                        placeFood(); // Reintentar recursivamente
+                        return;
+                    }
+                }
+            }
+
+            function startGame() {
+                if (isRunning && !isPaused) return; // Si ya corre, no hacer nada
+                
+                // Reset variables
+                isRunning = true;
+                isPaused = false;
+                score = 0;
+                tail = 1; // Reiniciar tamaño
+                trail = [];
+                playerPos = { x: 10, y: 10 };
+                velocity = { x: 0, y: 0 }; // Empieza quieta esperando tecla
+                scoreEl.textContent = score;
+                placeFood();
+
+                // Interfaz
+                startBtn.classList.add('hidden'); // Ocultar jugar
+                pauseBtn.classList.remove('hidden'); // Mostrar pausar
+                pauseBtn.textContent = "Pausar";
+                pauseBtn.className = "btn btn-warning";
+
+                if (gameInterval) clearInterval(gameInterval);
+                // --- CAMBIO: Velocidad más lenta (8 FPS = 1000/8 = 125ms) ---
+                gameInterval = setInterval(gameLoop, 1000 / 8); 
+            }
+
+            function togglePause() {
+                if (!isRunning) return;
+
+                if (isPaused) {
+                    // Reanudar
+                    isPaused = false;
+                    pauseBtn.textContent = "Pausar";
+                    pauseBtn.className = "btn btn-warning";
+                    gameInterval = setInterval(gameLoop, 1000 / 8);
+                } else {
+                    // Pausar
+                    isPaused = true;
+                    clearInterval(gameInterval);
+                    pauseBtn.textContent = "Reanudar";
+                    pauseBtn.className = "btn btn-success"; // Verde para reanudar
+                    
+                    // Dibujar texto de pausa
+                    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.fillStyle = 'white';
+                    ctx.font = 'bold 30px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText("PAUSA", canvas.width/2, canvas.height/2);
+                }
+            }
+
+            function gameOver() {
+                isRunning = false;
+                isPaused = false;
+                clearInterval(gameInterval);
+                
+                if (score > highScore) {
+                    highScore = score;
+                    localStorage.setItem('dcu_snake_highscore', highScore);
+                    highScoreEl.textContent = highScore;
+                }
+
+                drawStaticScreen("¡Perdiste!", `Puntos: ${score}`);
+
+                startBtn.textContent = "Jugar de Nuevo";
+                startBtn.classList.remove('hidden');
+                pauseBtn.classList.add('hidden');
+            }
+
+            function drawStaticScreen(title, subtitle="") {
+                ctx.fillStyle = COLOR_BG;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.fillStyle = '#6c757d';
+                ctx.font = 'bold 30px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(title, canvas.width/2, canvas.height/2 - 10);
+                
+                if(subtitle) {
+                    ctx.font = '20px Arial';
+                    ctx.fillText(subtitle, canvas.width/2, canvas.height/2 + 25);
+                }
+            }
+
+            // --- CONTROLES ---
+
+            document.addEventListener('keydown', (e) => {
+                // --- CAMBIO: Evitar scroll de la página con teclas de juego ---
+                if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code)) {
+                    e.preventDefault();
+                }
+
+                // Iniciar si está parado y pulsa tecla válida
+                if (!isRunning && ["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code)) {
+                    startGame();
+                }
+
+                // Manejo de dirección (evitando reverso directo si tiene cola)
+                // Nota: Con cola 1 no hay problema, pero dejamos la lógica para cuando crezca
+                switch (e.key) {
+                    case 'ArrowLeft': 
+                        if (tail === 1 || velocity.x !== 1) velocity = { x: -1, y: 0 }; 
+                        break;
+                    case 'ArrowUp': 
+                        if (tail === 1 || velocity.y !== 1) velocity = { x: 0, y: -1 }; 
+                        break;
+                    case 'ArrowRight': 
+                        if (tail === 1 || velocity.x !== -1) velocity = { x: 1, y: 0 }; 
+                        break;
+                    case 'ArrowDown': 
+                        if (tail === 1 || velocity.y !== -1) velocity = { x: 0, y: 1 }; 
+                        break;
+                    case ' ': // Barra espaciadora para pausar
+                        togglePause();
+                        break;
+                }
+            });
+
+            // Soporte Táctil (Swipe)
+            let touchStartX = 0;
+            let touchStartY = 0;
+            canvas.addEventListener('touchstart', e => {
+                touchStartX = e.changedTouches[0].screenX;
+                touchStartY = e.changedTouches[0].screenY;
+                e.preventDefault(); // Evitar scroll
+            }, {passive: false});
+
+            canvas.addEventListener('touchmove', e => e.preventDefault(), {passive: false});
+
+            canvas.addEventListener('touchend', e => {
+                const touchEndX = e.changedTouches[0].screenX;
+                const touchEndY = e.changedTouches[0].screenY;
+                const dx = touchEndX - touchStartX;
+                const dy = touchEndY - touchStartY;
+                
+                if (!isRunning && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) startGame();
+
+                if (Math.abs(dx) > Math.abs(dy)) {
+                    if (dx > 0 && (tail === 1 || velocity.x !== -1)) velocity = { x: 1, y: 0 };
+                    else if (dx < 0 && (tail === 1 || velocity.x !== 1)) velocity = { x: -1, y: 0 };
+                } else {
+                    if (dy > 0 && (tail === 1 || velocity.y !== -1)) velocity = { x: 0, y: 1 };
+                    else if (dy < 0 && (tail === 1 || velocity.y !== 1)) velocity = { x: 0, y: -1 };
+                }
+            }, {passive: false});
+
+            startBtn.onclick = startGame;
+            pauseBtn.onclick = togglePause;
+        });
+    </script>
+</body>
+</html>
